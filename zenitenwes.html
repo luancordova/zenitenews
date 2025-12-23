@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZÊNITE | Digital Magazine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap" rel="stylesheet">
+    
+    <!-- Script de emergência para o Logótipo (Executado antes do corpo) -->
+    <script>
+        function handleLogoError(img) {
+            img.style.display = 'none';
+            const fallback = document.createElement('h1');
+            fallback.className = 'text-6xl font-black text-[#bfff00] tracking-tighter shadow-[0_0_12px_rgba(191,255,0,0.45)] animate-pulse cursor-pointer';
+            fallback.innerText = 'ZÊNITE';
+            fallback.onclick = () => { if(window.filterByCategory) window.filterByCategory('ALL'); };
+            img.parentElement.appendChild(fallback);
+        }
+    </script>
+
+    <style>
+        :root {
+            --acid-green: #bfff00;
+            --acid-glow: rgba(191, 255, 0, 0.45);
+            --acid-glow-strong: rgba(191, 255, 0, 0.7);
+            --soft-radius: 2.5rem;
+            --btn-radius: 9999px;
+            --transition-smooth: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            cursor: none;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Noise Effect Overlay --- */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.04;
+            z-index: 9999;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* --- Custom Scrollbar --- */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--acid-green); }
+
+        /* --- Typography --- */
+        .font-editorial { font-family: 'Fraunces', serif; }
+        h1, h2, h3 { font-weight: 900; letter-spacing: -0.04em; text-transform: uppercase; }
+        
+        .article-title {
+            font-family: 'Fraunces', serif;
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+        }
+
+        /* --- Glow Effects --- */
+        .glow-text { text-shadow: 0 0 12px var(--acid-glow); }
+        .glow-box { box-shadow: 0 0 25px var(--acid-glow); }
+        .glow-box-strong:hover { box-shadow: 0 0 40px var(--acid-glow-strong); }
+
+        /* --- Cursor --- */
+        #custom-cursor {
+            width: 12px;
+            height: 12px;
+            background: var(--acid-green);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s ease;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px var(--acid-green);
+        }
+        .cursor-hover {
+            transform: translate(-50%, -50%) scale(5);
+            background: rgba(255,255,255,0.1) !important;
+            backdrop-filter: invert(1) grayscale(1);
+            border: 1px solid var(--acid-green);
+        }
+
+        /* --- Header & Logo --- */
+        .zenite-logo {
+            max-width: 220px;
+            filter: brightness(0) invert(1);
+            transition: var(--transition-smooth);
+        }
+        .zenite-logo:hover { transform: scale(1.05) rotate(-1deg); }
+
+        /* --- Layout Elements --- */
+        .brutal-card {
+            border: 1px solid rgba(255,255,255,0.06);
+            background: #080808;
+            border-radius: var(--soft-radius);
+            transition: var(--transition-smooth);
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .brutal-card:hover {
+            transform: translateY(-16px);
+            border-color: var(--acid-green);
+            box-shadow: 0 40px 80px -20px rgba(0,0,0,0.9), 0 0 30px var(--acid-glow);
+        }
+
+        .img-container { 
+            overflow: hidden; 
+            background: #111;
+            position: relative;
+        }
+        .img-container img {
+            transition: transform 2s cubic-bezier(0.16, 1, 0.3, 1), filter 1s ease;
+            filter: grayscale(1) contrast(1.1) brightness(0.6);
+        }
+        .brutal-card:hover .img-container img {
+            transform: scale(1.08);
+            filter: grayscale(0) brightness(1);
+        }
+
+        /* --- Acid Styles --- */
+        .acid-accent { color: var(--acid-green); }
+        .acid-bg { 
+            background-color: var(--acid-green); 
+            color: #000; 
+            box-shadow: 0 0 20px var(--acid-glow);
+        }
+
+        /* --- Marquee --- */
+        .marquee-container {
+            border-top: 1px solid rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden;
+            padding: 24px 0;
+            background: var(--acid-green);
+            color: #000;
+            box-shadow: 0 0 50px rgba(191, 255, 0, 0.1);
+            position: relative;
+            z-index: 5;
+        }
+        .marquee-content {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marquee 40s linear infinite;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5em;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- Overlays --- */
+        #editor-overlay, #reader-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.98);
+            z-index: 2000;
+            overflow-y: auto;
+            backdrop-filter: blur(40px);
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: scale(1); } }
+
+        .input-brutal {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            width: 100%;
+            outline: none;
+            color: #fff;
+            transition: var(--transition-smooth);
+        }
+        .input-brutal:focus {
+            border-color: var(--acid-green);
+            box-shadow: 0 0 20px var(--acid-glow);
+            background: rgba(255,255,255,0.06);
+        }
+
+        /* --- Navigation --- */
+        .nav-link {
+            position: relative;
+            transition: var(--transition-smooth);
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: var(--acid-green);
+            transition: var(--transition-smooth);
+        }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+        .nav-link.active { color: var(--acid-green); opacity: 1; }
+
+        /* --- Buttons --- */
+        .btn-pill {
+            border-radius: var(--btn-radius);
+            padding: 1rem 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.25em;
+            transition: var(--transition-smooth);
+        }
+        .btn-pill:hover {
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 20px 40px var(--acid-glow);
+        }
+
+        .btn-close {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+            background: rgba(255,255,255,0.05);
+        }
+        .btn-close:hover {
+            border-color: var(--acid-green);
+            background: var(--acid-green);
+            color: #000;
+            transform: rotate(180deg) scale(1.1);
+        }
+
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--acid-green);
+            z-index: 2001;
+            width: 0%;
+            box-shadow: 0 0 15px var(--acid-green);
+            transition: width 0.1s linear;
+        }
+
+        .reveal-anim {
+            animation: revealUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+        @keyframes revealUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="custom-cursor"></div>
+
+    <div id="main-interface">
+        <header class="pt-20 pb-16 px-6 md:px-12 max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-24 gap-12">
+                <div class="interactive">
+                    <!-- handleLogoError está agora definido no <head> -->
+                    <img src="Logotipo.png" alt="Zênite" class="zenite-logo cursor-pointer" onclick="filterByCategory('ALL')" onerror="handleLogoError(this)">
+                </div>
+                <div class="flex items-center space-x-12">
+                    <button onclick="openEditor()" class="btn-pill acid-bg interactive">
+                        ESCREVER +
+                    </button>
+                </div>
+            </div>
+            
+            <nav class="w-full border-t border-white/5 pt-12">
+                <div id="main-nav" class="flex justify-center md:justify-start space-x-12 md:space-x-20 text-[10px] font-black uppercase tracking-[0.4em] overflow-x-auto whitespace-nowrap opacity-60">
+                    <a href="javascript:void(0)" onclick="filterByCategory('ALL')" class="nav-link active interactive">HOME</a>
+                    <a href="javascript:void(0)" onclick="filterByCategory('CULTURA')" class="nav-link interactive">CULTURA</a>
+                    <a href="javascript:void(0)" onclick="filterByCategory('MÚSICA')" class="nav-link interactive">MÚSICA</a>
+                    <a href="javascript:void(0)" onclick="filterByCategory('ARTES VISUAIS')" class="nav-link interactive">ARTES VISUAIS</a>
+                    <a href="javascript:void(0)" onclick="filterByCategory('UNDERGROUND')" class="nav-link interactive">UNDERGROUND</a>
+                </div>
+            </nav>
+        </header>
+
+        <div class="marquee-container mb-32">
+            <div class="marquee-content" id="dynamic-marquee">
+                ZÊNITE : O ÁPICE DA EXPRESSÃO DIGITAL : LINIKER EM 'CAJU' : IRMÃS DE PAU : UNDERGROUND VIBES : STREETWEAR MANIFESTO : VANGUARDA URBANA : ZÊNITE : O ÁPICE DA EXPRESSÃO DIGITAL : 
+            </div>
+        </div>
+
+        <main class="px-6 md:px-12 max-w-7xl mx-auto pb-48">
+            <div id="category-title" class="mb-20 hidden">
+                <h2 class="text-4xl font-black acid-accent tracking-[0.3em]" id="current-cat-name">// TODOS OS MANIFESTOS</h2>
+            </div>
+            
+            <section id="hero-article" class="mb-32"></section>
+            
+            <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12"></div>
+            
+            <div id="empty-state" class="hidden py-48 text-center">
+                <p class="text-6xl font-editorial opacity-10">Frequência silenciosa no momento.</p>
+                <button onclick="filterByCategory('ALL')" class="mt-16 acid-accent font-black uppercase tracking-[0.5em] text-[10px] interactive underline underline-offset-8 decoration-2">Reconectar ao Fluxo</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Reader Overlay -->
+    <div id="reader-overlay">
+        <div class="reading-progress" id="scroll-bar"></div>
+        <nav class="px-10 py-10 border-b border-white/5 flex justify-between items-center sticky top-0 bg-black/95 backdrop-blur-3xl z-50">
+            <button onclick="closeReader()" class="btn-close interactive">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <button onclick="aiSummarize()" class="btn-pill border border-white/10 hover:border-[var(--acid-green)] interactive">
+                ✨ INSIGHT IA
+            </button>
+        </nav>
+        
+        <article class="max-w-4xl mx-auto px-6 py-32">
+            <div id="ai-summary-box" class="hidden mb-24 p-14 border-2 border-[var(--acid-green)] bg-[var(--acid-green)]/5 rounded-[4rem] glow-box">
+                <div class="flex justify-between items-start mb-10">
+                    <span class="text-[10px] font-black acid-accent tracking-[0.5em] uppercase">// Resumo Gemini</span>
+                    <button onclick="this.parentElement.parentElement.classList.add('hidden')" class="opacity-30 hover:opacity-100 interactive text-sm p-2">✕</button>
+                </div>
+                <p id="ai-summary-text" class="text-3xl font-editorial italic leading-tight"></p>
+            </div>
+            <div id="article-view"></div>
+        </article>
+    </div>
+
+    <!-- Editor Overlay -->
+    <div id="editor-overlay">
+        <div class="max-w-7xl mx-auto min-h-screen flex items-center justify-center p-6 md:p-16">
+            <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-16 bg-[#0a0a0a] rounded-[5rem] p-10 md:p-24 border border-white/5 shadow-2xl overflow-hidden relative">
+                <div class="space-y-12">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-6xl font-black uppercase acid-accent tracking-tighter">O Laboratório</h2>
+                        <button onclick="closeEditor()" class="btn-close lg:hidden interactive">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                    
+                    <form id="editor-form" class="space-y-8">
+                        <input type="text" id="news-title" class="input-brutal interactive text-2xl font-bold" placeholder="TÍTULO DO MANIFESTO" required oninput="updatePreview()">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <select id="news-category" class="input-brutal interactive font-bold" onchange="updatePreview()">
+                                <option value="CULTURA">CULTURA</option>
+                                <option value="MÚSICA">MÚSICA</option>
+                                <option value="ARTES VISUAIS">ARTES VISUAIS</option>
+                                <option value="UNDERGROUND">UNDERGROUND</option>
+                                <option value="ENTREVISTAS">ENTREVISTAS</option>
+                            </select>
+                            <input type="text" id="news-image" class="input-brutal interactive" placeholder="URL DA IMAGEM" oninput="updatePreview()">
+                        </div>
+
+                        <div class="relative">
+                            <textarea id="news-content" rows="10" class="input-brutal interactive leading-relaxed" placeholder="Despeja aqui a tua verdade..." required oninput="updatePreview()"></textarea>
+                            <button type="button" onclick="aiExpandContent()" class="absolute bottom-6 right-6 btn-pill acid-bg !px-8 !py-4 !text-[10px] interactive">
+                                ✨ Expandir com IA
+                            </button>
+                        </div>
+                        
+                        <button type="submit" id="submit-btn" class="w-full btn-pill acid-bg text-[10px] py-6 glow-box-strong tracking-[0.3em]">
+                            TRANSMITIR MANIFESTO
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Live Preview -->
+                <div class="hidden lg:flex flex-col border-l border-white/5 pl-20 justify-center">
+                    <span class="text-[10px] font-black tracking-[1.5em] opacity-20 mb-12 text-center uppercase">LIVE_DRAFT</span>
+                    <div id="live-preview" class="space-y-12">
+                        <div id="prev-img-container" class="w-full aspect-video rounded-[3rem] overflow-hidden hidden bg-white/5 border border-white/5">
+                            <img id="prev-img-src" src="" class="w-full h-full object-cover grayscale">
+                        </div>
+                        <div>
+                            <span class="acid-accent font-black text-[10px] tracking-[0.5em]" id="prev-cat">// CATEGORIA</span>
+                            <h3 class="article-title text-7xl mt-8" id="prev-title">Manifesto...</h3>
+                            <p class="text-xl opacity-40 mt-10 line-clamp-4 leading-relaxed font-medium" id="prev-content">O rascunho da sua voz aparecerá aqui.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="closeEditor()" class="absolute top-12 right-12 hidden lg:flex btn-close interactive">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-32 border-t border-white/5 text-center">
+        <div class="mb-14 flex justify-center space-x-12 opacity-40 text-[10px] font-black tracking-[0.4em]">
+            <a href="#" class="hover:text-[var(--acid-green)] transition-colors interactive">INSTAGRAM</a>
+            <a href="#" class="hover:text-[var(--acid-green)] transition-colors interactive">TWITTER</a>
+            <a href="#" class="hover:text-[var(--acid-green)] transition-colors interactive">PODCAST</a>
+        </div>
+        <p class="text-[11px] uppercase tracking-[1.2em] opacity-20 font-black">ZÊNITE — ÁPICE DIGITAL — 2025</p>
+    </footer>
+
+    <script>
+        const apiKey = "";
+        const cursor = document.getElementById('custom-cursor');
+
+        // --- Custom Cursor Logic ---
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        function setupInteractions() {
+            document.querySelectorAll('.interactive').forEach(el => {
+                el.onmouseenter = () => cursor.classList.add('cursor-hover');
+                el.onmouseleave = () => cursor.classList.remove('cursor-hover');
+            });
+        }
+
+        // --- Database (Mock) ---
+        let articles = [
+            {
+                id: 1,
+                title: "Liniker e 'Caju': A Voz que Redefine a MPB",
+                category: "MÚSICA",
+                content: "O novo álbum 'Caju' consolida Liniker como uma das maiores potências da música brasileira atual, misturando soul, jazz e brasilidades de forma visceral.\n\nNeste manifesto sonoro, a artista convida-nos a mergulhar numa estética tropicalista renovada, onde a percussão e a harmonia dialogam com a fragilidade e a força de uma das vozes mais importantes da nossa geração.",
+                date: "23 DEZ 2025",
+                image: "https://images.unsplash.com/photo-1514525253361-b83f859b73c0?auto=format&fit=crop&q=80&w=1200"
+            },
+            {
+                id: 2,
+                title: "Irmãs de Pau: Quebrando a Norma Underground",
+                category: "UNDERGROUND",
+                content: "A dupla paulistana traz batidas eletrônicas e letras afiadas que questionam a norma. Uma performance que é pura goteira de arte e resistência.\n\nNo palco, a energia é disruptiva. O som transita entre o funk, o techno e o noise, criando uma atmosfera onde o corpo é o principal instrumento de protesto.",
+                date: "22 DEZ 2025",
+                image: "https://images.unsplash.com/photo-1598387181032-a3103a2db5b3?auto=format&fit=crop&q=80&w=800"
+            },
+            {
+                id: 3,
+                title: "O Pincel de Pixel: O NFT morreu, a Arte vive",
+                category: "ARTES VISUAIS",
+                content: "Uma análise profunda sobre como a arte digital está a evoluir para além das criptomoedas. Focando no talento, na técnica e na nova curadoria digital.",
+                date: "21 DEZ 2025",
+                image: "https://images.unsplash.com/photo-1547891299-0197213ee47a?auto=format&fit=crop&q=80&w=800"
+            }
+        ];
+
+        let currentCategory = 'ALL';
+        let currentArticleReading = null;
+
+        // --- Gemini API Handler ---
+        async function callGemini(prompt, system = "Editor chefe da Zênite, revista de vanguarda.") {
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        systemInstruction: { parts: [{ text: system }] }
+                    })
+                });
+                const data = await response.json();
+                return data.candidates?.[0]?.content?.parts?.[0]?.text || "Erro na transmissão.";
+            } catch (e) {
+                return "Falha na conexão com o oráculo.";
+            }
+        }
+
+        async function aiExpandContent() {
+            const content = document.getElementById('news-content').value;
+            const btn = event.target;
+            if (content.length < 10) return;
+            btn.innerText = "SINTETIZANDO...";
+            btn.disabled = true;
+            const res = await callGemini(`Expanda este texto editorial mantendo o tom underground e poético: ${content}`);
+            document.getElementById('news-content').value = res;
+            btn.innerText = "✨ Expandir com IA";
+            btn.disabled = false;
+            updatePreview();
+        }
+
+        async function aiSummarize() {
+            const box = document.getElementById('ai-summary-box');
+            const text = document.getElementById('ai-summary-text');
+            box.classList.remove('hidden');
+            text.innerText = "Decodificando manifesto...";
+            const res = await callGemini(`Resume este artigo em uma frase curta e impactante de vanguarda: ${currentArticleReading.content}`);
+            text.innerText = res;
+        }
+
+        // --- Core Functions ---
+        function filterByCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.toggle('active', link.innerText === cat || (cat === 'ALL' && link.innerText === 'HOME'));
+            });
+            
+            const catHeader = document.getElementById('category-title');
+            const catName = document.getElementById('current-cat-name');
+            if (cat === 'ALL') catHeader.classList.add('hidden');
+            else { catHeader.classList.remove('hidden'); catName.innerText = `// ${cat}`; }
+            
+            renderArticles();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Exportar para o escopo global para o fallback do logo funcionar
+        window.filterByCategory = filterByCategory;
+
+        function renderArticles() {
+            const hero = document.getElementById('hero-article');
+            const grid = document.getElementById('news-grid');
+            const empty = document.getElementById('empty-state');
+            
+            const filtered = currentCategory === 'ALL' ? articles : articles.filter(a => a.category === currentCategory);
+            
+            if (filtered.length === 0) {
+                hero.innerHTML = ''; grid.innerHTML = ''; empty.classList.remove('hidden'); return;
+            }
+            
+            empty.classList.add('hidden');
+            const [top, ...rest] = filtered;
+            
+            hero.innerHTML = `
+                <div onclick="openReader(${top.id})" class="brutal-card group interactive cursor-pointer reveal-anim">
+                    <div class="grid grid-cols-1 lg:grid-cols-2">
+                        <div class="h-[650px] img-container">
+                            <img src="${top.image}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-16 md:p-24 flex flex-col justify-center bg-[#0d0d0d]">
+                            <span class="acid-accent font-black text-[10px] tracking-[0.6em] mb-12 uppercase">// ${top.category}</span>
+                            <h2 class="article-title text-6xl md:text-[5.5rem] mb-14">${top.title}</h2>
+                            <p class="text-xl opacity-40 mb-14 leading-relaxed line-clamp-3 font-medium font-editorial italic">${top.content}</p>
+                            <div class="mt-auto flex justify-between items-center pt-14 border-t border-white/5">
+                                <span class="text-[10px] opacity-20 font-black tracking-[0.3em]">${top.date}</span>
+                                <span class="acid-accent font-black text-[10px] tracking-[0.5em]">TRANSMISSÃO COMPLETA →</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+
+            grid.innerHTML = rest.map((art, index) => `
+                <div onclick="openReader(${art.id})" class="brutal-card group interactive cursor-pointer reveal-anim" style="animation-delay: ${index * 0.15}s">
+                    <div class="h-[480px] img-container">
+                        <img src="${art.image}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-14 flex flex-col flex-grow bg-[#0d0d0d]">
+                        <span class="acid-accent font-black text-[10px] mb-10 block tracking-[0.6em] uppercase">// ${art.category}</span>
+                        <h3 class="article-title text-4xl mb-10">${art.title}</h3>
+                        <p class="text-base opacity-30 line-clamp-3 mb-12 leading-relaxed font-medium">${art.content}</p>
+                        <div class="mt-auto flex justify-between items-center opacity-20">
+                            <span class="text-[9px] font-black tracking-[0.2em]">${art.date}</span>
+                            <span class="text-[9px] font-black">VOL. 01</span>
+                        </div>
+                    </div>
+                </div>`).join('');
+            
+            setupInteractions();
+        }
+
+        function openReader(id) {
+            const art = articles.find(a => a.id === id);
+            currentArticleReading = art;
+            document.getElementById('ai-summary-box').classList.add('hidden');
+            const view = document.getElementById('article-view');
+            view.innerHTML = `
+                <header class="text-center mb-28">
+                    <span class="acid-bg text-[11px] font-black px-8 py-3 rounded-full mb-14 inline-block tracking-[0.5em]">${art.category}</span>
+                    <h1 class="article-title text-6xl md:text-[9.5rem] leading-[0.8] mb-16">${art.title}</h1>
+                    <p class="text-[11px] font-black opacity-30 tracking-[0.6em] uppercase">${art.date} — MANIFESTO VANGUARDA № ${art.id}</p>
+                </header>
+                <div class="mb-32 rounded-[5rem] overflow-hidden glow-box border border-white/5">
+                    <img src="${art.image}" class="w-full h-auto grayscale hover:grayscale-0 transition-all duration-2000">
+                </div>
+                <div class="font-editorial text-2xl md:text-[2.25rem] leading-[1.6] opacity-90 whitespace-pre-line mb-40 text-justify">
+                    ${art.content}
+                </div>
+                <div class="border-t border-white/5 pt-20 text-center opacity-20">
+                    <p class="text-[10px] font-black tracking-[1em]">FIM DA TRANSMISSÃO</p>
+                </div>`;
+            document.getElementById('reader-overlay').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            document.getElementById('reader-overlay').scrollTop = 0;
+            setupInteractions();
+        }
+
+        function closeReader() { 
+            document.getElementById('reader-overlay').style.display = 'none'; 
+            document.body.style.overflow = 'auto'; 
+        }
+
+        function openEditor() { 
+            document.getElementById('editor-overlay').style.display = 'block'; 
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        function closeEditor() { 
+            document.getElementById('editor-overlay').style.display = 'none'; 
+            document.body.style.overflow = 'auto'; 
+        }
+
+        function updatePreview() {
+            const title = document.getElementById('news-title').value;
+            const cat = document.getElementById('news-category').value;
+            const content = document.getElementById('news-content').value;
+            const img = document.getElementById('news-image').value;
+            
+            document.getElementById('prev-title').innerText = title || "Título do Manifesto";
+            document.getElementById('prev-cat').innerText = "// " + cat;
+            document.getElementById('prev-content').innerText = content || "O rascunho da sua voz aparecerá aqui.";
+            
+            const imgCont = document.getElementById('prev-img-container');
+            const imgSrc = document.getElementById('prev-img-src');
+            if(img) { imgCont.classList.remove('hidden'); imgSrc.src = img; }
+            else imgCont.classList.add('hidden');
+        }
+
+        document.getElementById('editor-form').onsubmit = (e) => {
+            e.preventDefault();
+            const newArt = {
+                id: Date.now(),
+                title: document.getElementById('news-title').value,
+                category: document.getElementById('news-category').value,
+                content: document.getElementById('news-content').value,
+                image: document.getElementById('news-image').value || 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=1200',
+                date: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
+            };
+            articles.unshift(newArt);
+            renderArticles();
+            closeEditor();
+            e.target.reset();
+            updatePreview();
+        };
+
+        // Scroll Progress
+        document.getElementById('reader-overlay').onscroll = (e) => {
+            const winScroll = e.target.scrollTop;
+            const height = e.target.scrollHeight - e.target.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('scroll-bar').style.width = scrolled + "%";
+        };
+
+        window.onload = () => { renderArticles(); setupInteractions(); };
+    </script>
+</body>
+</html>
